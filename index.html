@@ -1,432 +1,307 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>I Profeti del cinema</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Votazione Film — Podio 3-2-1</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0f1722;
-      --card: #17212b;
-      --line: #232e3c;
-      --text: #f5f7fa;
-      --muted: #8b9bb4;
-      --accent: #2ea6ff;
-      --accent-soft: rgba(46, 166, 255, 0.16);
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --border: #2c3142;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #f5b942;
+      --silver: #cbd5e1;
+      --bronze: #d97745;
+      --accent: #f5b942;
+      --ok: #22c55e;
+      --err: #ef4444;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 15px;
+      padding: 20px 16px 40px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 500px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
     }
     .card {
       background: var(--card);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .eyebrow {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin: 14px 0 6px;
+      color: var(--text);
     }
-    .title {
-      font-size: 20px;
-      font-weight: 700;
-      margin: 0 0 6px 0;
-      line-height: 1.25;
-    }
-    .meta { font-size: 13px; color: var(--muted); }
+    label:first-child { margin-top: 0; }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 8px;
-      margin-top: 10px;
-    }
-    .section-label {
-      font-size: 11px;
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
       font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 14px 4px 8px;
     }
-    .poll-list {
-      background: var(--card);
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--line);
+    .b-gold { background: rgba(245, 185, 66, 0.18); color: var(--gold); }
+    .b-silver { background: rgba(203, 213, 225, 0.18); color: var(--silver); }
+    .b-bronze { background: rgba(217, 119, 69, 0.2); color: var(--bronze); }
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #12151e;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
     }
-    .poll-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--line);
-      cursor: pointer;
-    }
-    .poll-row:last-child { border-bottom: none; }
-    .poll-row.selected { background: var(--accent-soft); }
-    .poll-left { display: flex; align-items: center; gap: 12px; }
-    .radio {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .poll-row.selected .radio {
+    input:focus, select:focus {
       border-color: var(--accent);
-      background: var(--accent);
     }
-    .score-num { font-size: 16px; font-weight: 600; }
-    .current-tag {
-      font-size: 11px;
-      color: var(--accent);
-      background: rgba(46, 166, 255, 0.14);
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-    .actions { display: flex; gap: 10px; margin-top: 14px; }
-    .btn {
-      flex: 1;
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
       border: none;
       border-radius: 12px;
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--accent);
-      color: #fff;
-    }
-    .btn:disabled { opacity: 0.55; }
-    .btn-secondary { background: #232e3c; color: var(--text); }
-    .bar-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
-    .bar-item:last-child { border-bottom: none; }
-    .bar-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      margin-bottom: 6px;
-    }
-    .bar-track { height: 6px; background: #243040; border-radius: 4px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 4px; }
-    .group-title { font-size: 14px; font-weight: 700; color: var(--text); margin: 10px 0 6px; }
-    .voter-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; }
-    .avatar {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
+      background: var(--gold);
+      color: #111;
+      font-size: 1rem;
       font-weight: 700;
-      color: #fff;
-      flex-shrink: 0;
-    }
-    .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
-    .hidden { display: none !important; }
-    .center { text-align: center; padding: 40px 16px; color: var(--muted); }
-    .link-btn {
-      display: block;
-      width: 100%;
-      background: none;
-      border: none;
-      color: var(--accent);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 12px;
       cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s;
     }
-    select {
-      width: 100%;
-      background: #101924;
-      color: var(--text);
-      border: 1px solid var(--line);
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.99); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .msg {
+      margin-top: 14px;
+      padding: 12px 14px;
       border-radius: 10px;
-      padding: 10px;
-      margin-top: 8px;
-      font-size: 14px;
+      font-size: 0.9rem;
+      display: none;
+      text-align: center;
+    }
+    .msg.ok { display: block; background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .msg.err { display: block; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+    .loading {
+      text-align: center;
+      padding: 30px 10px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div id="loading" class="center">Caricamento sondaggio...</div>
+  <div class="wrap">
+    <header>
+      <h1>🎬 Votazione Film</h1>
+      <p>Assegna 3, 2 e 1 punto per ogni categoria</p>
+    </header>
 
-  <div id="app" class="hidden">
     <div class="card">
-      <div class="eyebrow">🎬 I Profeti del cinema</div>
-      <h1 id="pollTitle" class="title"></h1>
-      <div id="pollMeta" class="meta"></div>
-      <div id="myVoteBadge" class="badge hidden"></div>
-      <select id="pollSelector" class="hidden" onchange="caricaSondaggio(this.value)"></select>
+      <div id="loading" class="loading">Caricamento film e categorie in corso...</div>
+
+      <form id="voteForm" style="display:none;">
+        <div id="nameGroup">
+          <label for="username">Il tuo Nome / Nickname</label>
+          <input type="text" id="username" placeholder="Es. Marco" required />
+        </div>
+
+        <label for="categoria">Categoria</label>
+        <select id="categoria" required></select>
+
+        <label for="p1">🥇 1° Posto <span class="badge b-gold">3 punti</span></label>
+        <select id="p1" required></select>
+
+        <label for="p2">🥈 2° Posto <span class="badge b-silver">2 punti</span></label>
+        <select id="p2" required></select>
+
+        <label for="p3">🥉 3° Posto <span class="badge b-bronze">1 punto</span></label>
+        <select id="p3" required></select>
+
+        <button type="submit" id="submitBtn">Invia Voto Segreto</button>
+        <div id="statusMsg" class="msg"></div>
+      </form>
     </div>
 
-    <div id="voteView">
-      <div class="section-label">Seleziona il tuo voto (voto singolo)</div>
-      <div id="voteOptions" class="poll-list"></div>
-      <div class="actions">
-        <button id="saveBtn" class="btn" onclick="salvaVoto()">Vota</button>
-        <button class="btn btn-secondary" onclick="mostraRisultati()">Risultati</button>
-      </div>
-      <div class="footer-note">I voti possono essere modificati in qualsiasi momento.</div>
-    </div>
-
-    <div id="resultsView" class="hidden">
-      <div class="section-label">Distribuzione voti</div>
-      <div id="barsContainer" class="card"></div>
-      <div class="section-label">Voti dettagliati</div>
-      <div id="votersContainer" class="card"></div>
-      <button class="btn" style="width:100%" onclick="scaricaCSV()">📥 Scarica CSV</button>
-      <button class="link-btn" onclick="mostraVoto()">← Torna alla votazione</button>
-    </div>
+    <div class="note">🔒 I risultati sono segreti e visibili solo all'organizzatore.</div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyzIeWmhuMPbxcDPmog-w2Dlfoe4Rk5QuvobWl8j-GrV4ZUmTr8AhIpUW25VXzklt-L9A/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycby26AZ3E3Bmpwy-UACiH0539KdbqEoSKViera_LxPAjvAf213tWABxRwPP1LfTxmlYhZw/exec";
 
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.ready(); tg.expand(); }
+    let DB = { film: [], categorie: [], protagonisti: [], antagonisti: [] };
+    let tgUser = null;
 
-    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
-    const USER_ID = tgUser ? String(tgUser.id) : "";
-    const USER_NAME = tgUser ? ([tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim() || "Utente") : "";
-    const USER_USERNAME = (tgUser && tgUser.username) ? tgUser.username : "";
-
-    // Legge il poll_id passato da ?startapp=ID su Telegram
-    const params = new URLSearchParams(window.location.search);
-    const INITIAL_POLL_ID = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
-      ? String(tg.initDataUnsafe.start_param)
-      : (params.get("poll") || "");
-
-    const VOTI = [];
-    for (let i = 20; i >= 2; i--) VOTI.push(i / 2);
-    const COLORS = ["#e17076", "#faa774", "#a695e7", "#7bc862", "#6ec9cb", "#65aadd", "#ee7aae"];
-
-    let currentData = null;
-    let selectedVote = null;
-    let mySavedVote = null;
-
-    function fmt(v) {
-      const n = Number(v);
-      return Number.isInteger(n) ? String(n) : String(n).replace(".", ",");
-    }
-
-    function avatarColor(name) {
-      let sum = 0;
-      for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
-      return COLORS[sum % COLORS.length];
-    }
-
-    async function caricaSondaggio(pollId) {
-      document.getElementById("loading").classList.remove("hidden");
-      document.getElementById("app").classList.add("hidden");
-      try {
-        const url = `${API_URL}?action=get&poll=${encodeURIComponent(pollId || "")}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        renderData(data);
-      } catch (err) {
-        document.getElementById("loading").textContent = "Errore di connessione: " + err.message;
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+      if (window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+        tgUser = window.Telegram.WebApp.initDataUnsafe.user;
+        const nome = tgUser.username ? "@" + tgUser.username : (tgUser.first_name || "Utente");
+        document.getElementById("username").value = nome;
+        document.getElementById("nameGroup").style.display = "none";
       }
     }
 
-    function renderData(data) {
-      document.getElementById("loading").classList.add("hidden");
-      if (data.error) {
-        document.getElementById("loading").classList.remove("hidden");
-        document.getElementById("loading").textContent = data.error;
-        return;
-      }
-      currentData = data;
-      document.getElementById("app").classList.remove("hidden");
-      document.getElementById("pollTitle").textContent = data.domanda;
-      document.getElementById("pollMeta").textContent = `👥 ${data.count} votanti  •  ⭐ Media: ${data.avgStr}`;
+    const catSel = document.getElementById("categoria");
+    const p1Sel = document.getElementById("p1");
+    const p2Sel = document.getElementById("p2");
+    const p3Sel = document.getElementById("p3");
+    const form = document.getElementById("voteForm");
+    const loading = document.getElementById("loading");
+    const statusMsg = document.getElementById("statusMsg");
+    const submitBtn = document.getElementById("submitBtn");
 
-      const sel = document.getElementById("pollSelector");
-      if (data.sondaggi && data.sondaggi.length > 1) {
-        sel.classList.remove("hidden");
-        sel.innerHTML = data.sondaggi.map(s =>
-          `<option value="${s.pollId}" ${s.pollId === data.pollId ? "selected" : ""}>${s.domanda}</option>`
-        ).join("");
-      }
-
-      mySavedVote = null;
-      if (USER_ID) {
-        data.gruppi.forEach(g => {
-          if (g.votanti.some(v => v.userId === USER_ID)) mySavedVote = g.voto;
-        });
-      }
-      selectedVote = mySavedVote;
-
-      const badge = document.getElementById("myVoteBadge");
-      const saveBtn = document.getElementById("saveBtn");
-      if (mySavedVote !== null) {
-        badge.classList.remove("hidden");
-        badge.textContent = `✓ Hai votato ${fmt(mySavedVote)}`;
-        saveBtn.textContent = "Modifica Voto";
-      } else {
-        badge.classList.add("hidden");
-        saveBtn.textContent = "Vota";
-      }
-
-      renderVoteList();
-      renderResults();
+    function getOpzioniPerCategoria(cat) {
+      const c = String(cat || "").toLowerCase();
+      if (c.includes("protagonista") && DB.protagonisti.length > 0) return DB.protagonisti;
+      if ((c.includes("antagonista") || c.includes("villain")) && DB.antagonisti.length > 0) return DB.antagonisti;
+      return DB.film;
     }
 
-    function renderVoteList() {
-      const box = document.getElementById("voteOptions");
-      box.innerHTML = VOTI.map(v => {
-        const isSel = selectedVote === v;
-        const isSaved = mySavedVote === v;
-        return `
-          <div class="poll-row ${isSel ? "selected" : ""}" onclick="seleziona(${v})">
-            <div class="poll-left">
-              <div class="radio">${isSel ? "✓" : ""}</div>
-              <div class="score-num">${fmt(v)}</div>
-            </div>
-            ${isSaved ? `<div class="current-tag">Il tuo voto attuale</div>` : ""}
-          </div>
-        `;
-      }).join("");
-    }
+    function popolaSelect(selectEl, items, placeholder, excludeSet, currentVal) {
+      selectEl.innerHTML = "";
+      const ph = document.createElement("option");
+      ph.value = "";
+      ph.textContent = placeholder;
+      selectEl.appendChild(ph);
 
-    function seleziona(v) {
-      selectedVote = v;
-      renderVoteList();
-    }
-
-    async function salvaVoto() {
-      if (!USER_ID) {
-        alert("Apri questa Mini App direttamente da Telegram per essere riconosciuto in automatico.");
-        return;
-      }
-      if (selectedVote === null) {
-        if (tg) tg.showAlert("Seleziona prima un voto dalla lista.");
-        else alert("Seleziona prima un voto dalla lista.");
-        return;
-      }
-
-      const btn = document.getElementById("saveBtn");
-      btn.disabled = true;
-      btn.textContent = "Salvataggio...";
-      try {
-        const q = new URLSearchParams({
-          action: "vote",
-          pollId: currentData.pollId,
-          userId: USER_ID,
-          nome: USER_NAME,
-          username: USER_USERNAME,
-          voto: String(selectedVote)
-        });
-        const res = await fetch(`${API_URL}?${q.toString()}`);
-        const data = await res.json();
-        btn.disabled = false;
-        if (data.error) {
-          btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
-          alert("Errore: " + data.error);
-          return;
-        }
-        renderData(data);
-        mostraRisultati();
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = mySavedVote !== null ? "Modifica Voto" : "Vota";
-        alert("Errore salvataggio: " + err.message);
-      }
-    }
-
-    function renderResults() {
-      const bars = document.getElementById("barsContainer");
-      const voters = document.getElementById("votersContainer");
-      if (!currentData.count) {
-        bars.innerHTML = `<div class="meta">Nessuno ha ancora votato.</div>`;
-        voters.innerHTML = `<div class="meta">I votanti compariranno qui.</div>`;
-        return;
-      }
-
-      bars.innerHTML = currentData.gruppi.map(g => {
-        const n = g.votanti.length;
-        const pct = Math.round((n / currentData.count) * 100);
-        const mine = mySavedVote === g.voto ? " [✓]" : "";
-        return `
-          <div class="bar-item">
-            <div class="bar-top">
-              <strong>${g.votoStr}${mine}</strong>
-              <span class="meta">${pct}% (${n} ${n === 1 ? "voto" : "voti"})</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join("");
-
-      voters.innerHTML = currentData.gruppi.map(g => {
-        const n = g.votanti.length;
-        const rows = g.votanti.map(u => {
-          const initial = (u.nome || "U").charAt(0).toUpperCase();
-          return `
-            <div class="voter-row">
-              <div class="avatar" style="background:${avatarColor(u.nome)}">${initial}</div>
-              <div>${u.nome}</div>
-            </div>
-          `;
-        }).join("");
-        return `<div class="group-title">▸ ${g.votoStr} (${n} ${n === 1 ? "voto" : "voti"})</div>${rows}`;
-      }).join("");
-    }
-
-    function mostraRisultati() {
-      document.getElementById("voteView").classList.add("hidden");
-      document.getElementById("resultsView").classList.remove("hidden");
-    }
-
-    function mostraVoto() {
-      document.getElementById("resultsView").classList.add("hidden");
-      document.getElementById("voteView").classList.remove("hidden");
-    }
-
-    function scaricaCSV() {
-      if (!currentData || !currentData.count) return;
-      const esc = v => `"${String(v).replace(/"/g, '""')}"`;
-      const lines = ["Nome;Username;Voto"];
-      currentData.gruppi.forEach(g => {
-        g.votanti.forEach(u => lines.push(`${esc(u.nome)};${esc(u.username)};${esc(g.votoStr)}`));
+      items.forEach(item => {
+        if (excludeSet.has(item) && item !== currentVal) return;
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        if (item === currentVal) opt.selected = true;
+        selectEl.appendChild(opt);
       });
-      lines.push("", `Partecipanti;${currentData.count};`, `Media;;${esc(currentData.avgStr)}`);
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `sondaggio_${currentData.pollId}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
     }
 
-    caricaSondaggio(INITIAL_POLL_ID);
+    function aggiornaOpzioniPodio() {
+      const opzioni = getOpzioniPerCategoria(catSel.value);
+      const v1 = p1Sel.value;
+      const v2 = p2Sel.value;
+      const v3 = p3Sel.value;
+
+      popolaSelect(p1Sel, opzioni, "— Scegli il 1° (3pt) —", new Set([v2, v3]), v1);
+      popolaSelect(p2Sel, opzioni, "— Scegli il 2° (2pt) —", new Set([v1, v3]), v2);
+      popolaSelect(p3Sel, opzioni, "— Scegli il 3° (1pt) —", new Set([v1, v2]), v3);
+    }
+
+    catSel.addEventListener("change", () => {
+      p1Sel.value = "";
+      p2Sel.value = "";
+      p3Sel.value = "";
+      aggiornaOpzioniPodio();
+      statusMsg.className = "msg";
+    });
+    p1Sel.addEventListener("change", aggiornaOpzioniPodio);
+    p2Sel.addEventListener("change", aggiornaOpzioniPodio);
+    p3Sel.addEventListener("change", aggiornaOpzioniPodio);
+
+    async function caricaDati() {
+      try {
+        const res = await fetch(API_URL);
+        DB = await res.json();
+
+        catSel.innerHTML = "";
+        DB.categorie.forEach(cat => {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          catSel.appendChild(opt);
+        });
+
+        aggiornaOpzioniPodio();
+        loading.style.display = "none";
+        form.style.display = "block";
+      } catch (err) {
+        loading.textContent = "Errore nel caricamento dei dati. Controlla l'URL di Google Apps Script.";
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusMsg.className = "msg";
+      const username = document.getElementById("username").value.trim();
+      const userId = tgUser ? String(tgUser.id) : username.toLowerCase();
+
+      if (!username || !catSel.value || !p1Sel.value || !p2Sel.value || !p3Sel.value) {
+        statusMsg.textContent = "Compila tutti i campi prima di inviare.";
+        statusMsg.className = "msg err";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Salvataggio in corso...";
+
+      const payload = {
+        userId,
+        username,
+        categoria: catSel.value,
+        f1: p1Sel.value,
+        f2: p2Sel.value,
+        f3: p3Sel.value
+      };
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        statusMsg.textContent = `✅ Voto registrato per "${catSel.value}"! Puoi votare un'altra categoria.`;
+        statusMsg.className = "msg ok";
+        p1Sel.value = "";
+        p2Sel.value = "";
+        p3Sel.value = "";
+        aggiornaOpzioniPodio();
+      } catch (err) {
+        statusMsg.textContent = "Errore durante l'invio. Riprova tra poco.";
+        statusMsg.className = "msg err";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Invia Voto Segreto";
+      }
+    });
+
+    caricaDati();
   </script>
 </body>
 </html>
