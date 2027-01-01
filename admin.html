@@ -105,7 +105,7 @@
       btn.classList.add("active");
     }
 
-    async function caricaAdmin() {
+   function caricaAdmin() {
       const statusEl = document.getElementById("status");
       const userId = getUserId();
 
@@ -114,6 +114,26 @@
         return;
       }
 
+      const callbackName = "cbAdmin_" + Date.now();
+      window[callbackName] = function(data) {
+        delete window[callbackName];
+        if (!data.authorized) {
+          statusEl.innerHTML = `<span class="denied">🔒 ${data.error || "Accesso negato."}</span>`;
+          return;
+        }
+        statusEl.style.display = "none";
+        document.getElementById("admin-content").style.display = "block";
+        renderFilm(data.film || []);
+        renderClassifiche(data.classifiche || {}, data.classificaGenerale || []);
+      };
+
+      const script = document.createElement("script");
+      script.src = `${ADMIN_API_URL}?userId=${encodeURIComponent(userId)}&callback=${callbackName}&_t=${Date.now()}`;
+      script.onerror = function() {
+        statusEl.innerHTML = '<span class="denied">❌ Errore di caricamento dello script Admin.</span>';
+      };
+      document.body.appendChild(script);
+    }
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 12000);
 
