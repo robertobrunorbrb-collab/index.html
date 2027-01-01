@@ -141,9 +141,28 @@
         return;
       }
 
-      try {
-        const res = await fetch(`${ADMIN_API_URL}?userId=${encodeURIComponent(userId)}`);
-        const data = await res.json();
+     try {
+        const res = await fetch(
+          `${ADMIN_API_URL}?userId=${encodeURIComponent(userId)}`,
+          { redirect: "follow" }
+        );
+        const text = await res.text();
+        const data = JSON.parse(text);
+
+        if (!data.authorized) {
+          statusEl.innerHTML = `<span class="denied">🔒 ${data.error || "Accesso negato."}</span>`;
+          return;
+        }
+
+        statusEl.style.display = "none";
+        document.getElementById("admin-content").style.display = "block";
+
+        renderFilm(data.film || []);
+        renderClassifiche(data.classifiche || {}, data.classificaGenerale || []);
+      } catch (err) {
+        statusEl.innerHTML = `<span class="denied">Errore: ${err.message}</span>`;
+        console.error(err);
+      }
 
         if (!data.authorized) {
           statusEl.innerHTML = `<span class="denied">🔒 ${data.error || "Accesso negato."}</span>`;
