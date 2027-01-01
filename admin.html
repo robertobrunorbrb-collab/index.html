@@ -15,11 +15,7 @@
       padding-bottom: 40px;
     }
     h1 { font-size: 1.4rem; margin-bottom: 12px; text-align: center; }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
     .tab-btn {
       flex: 1;
       padding: 10px;
@@ -30,14 +26,9 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: #f5c518;
-      color: #121212;
-    }
+    .tab-btn.active { background: #f5c518; color: #121212; }
     .section { display: none; }
     .section.active { display: block; }
-
-    /* Griglia Film */
     .film-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -56,13 +47,7 @@
       object-fit: cover;
       background: #2c2c2c;
     }
-    .film-card .title {
-      padding: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    /* Classifiche */
+    .film-card .title { padding: 8px; font-size: 0.9rem; font-weight: 600; }
     .cat-block {
       background: #1e1e1e;
       border-radius: 12px;
@@ -70,11 +55,7 @@
       margin-bottom: 14px;
       border: 1px solid #333;
     }
-    .cat-block h2 {
-      font-size: 1.05rem;
-      color: #f5c518;
-      margin-bottom: 8px;
-    }
+    .cat-block h2 { font-size: 1.05rem; color: #f5c518; margin-bottom: 8px; }
     .rank-row {
       display: flex;
       justify-content: space-between;
@@ -84,18 +65,12 @@
     }
     .rank-row:last-child { border-bottom: none; }
     .pts { font-weight: 700; color: #4caf50; }
-    .status {
-      text-align: center;
-      padding: 40px 16px;
-      color: #bbb;
-      font-size: 1rem;
-    }
+    .status { text-align: center; padding: 40px 16px; color: #bbb; font-size: 1rem; }
     .denied { color: #ff5252; font-weight: 600; }
   </style>
 </head>
 <body>
   <h1>🔒 Pannello Admin</h1>
-
   <div id="status" class="status">Verifica autorizzazione in corso...</div>
 
   <div id="admin-content" style="display:none;">
@@ -103,7 +78,6 @@
       <button class="tab-btn active" onclick="mostraSezione('classifiche', this)">📊 Classifiche</button>
       <button class="tab-btn" onclick="mostraSezione('film', this)">🎬 Profili Film</button>
     </div>
-
     <div id="sec-classifiche" class="section active"></div>
     <div id="sec-film" class="section">
       <div class="film-grid" id="film-grid"></div>
@@ -120,7 +94,6 @@
       if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
         return String(tg.initDataUnsafe.user.id);
       }
-      // Fallback comodo per test da browser: admin.html?userId=TUO_ID
       const params = new URLSearchParams(window.location.search);
       return params.get("userId") || "";
     }
@@ -137,15 +110,18 @@
       const userId = getUserId();
 
       if (!userId) {
-        statusEl.innerHTML = '<span class="denied">❌ Impossibile rilevare il tuo User ID.<br>Apri questa pagina da Telegram.</span>';
+        statusEl.innerHTML = '<span class="denied">❌ Impossibile rilevare il tuo User ID.<br>Apri questa pagina da Telegram oppure aggiungi ?userId=TUO_ID all\'URL.</span>';
         return;
       }
 
-     try {
-        const res = await fetch(
-          `${ADMIN_API_URL}?userId=${encodeURIComponent(userId)}`,
-          { redirect: "follow" }
-        );
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+      try {
+        const url = `${ADMIN_API_URL}?userId=${encodeURIComponent(userId)}&_t=${Date.now()}`;
+        const res = await fetch(url, { redirect: "follow", signal: controller.signal });
+        clearTimeout(timeoutId);
+
         const text = await res.text();
         const data = JSON.parse(text);
 
@@ -160,23 +136,9 @@
         renderFilm(data.film || []);
         renderClassifiche(data.classifiche || {}, data.classificaGenerale || []);
       } catch (err) {
-        statusEl.innerHTML = `<span class="denied">Errore: ${err.message}</span>`;
-        console.error(err);
-      }
-
-        if (!data.authorized) {
-          statusEl.innerHTML = `<span class="denied">🔒 ${data.error || "Accesso negato."}</span>`;
-          return;
-        }
-
-        statusEl.style.display = "none";
-        document.getElementById("admin-content").style.display = "block";
-
-        renderFilm(data.film || []);
-        renderClassifiche(data.classifiche || {}, data.classificaGenerale || []);
-      } catch (err) {
-        statusEl.innerHTML = '<span class="denied">Errore di connessione allo script Admin.</span>';
-        console.error(err);
+        clearTimeout(timeoutId);
+        const msg = err.name === "AbortError" ? "Tempo scaduto nella risposta dello script Admin." : err.message;
+        statusEl.innerHTML = `<span class="denied">❌ Errore: ${msg}</span>`;
       }
     }
 
