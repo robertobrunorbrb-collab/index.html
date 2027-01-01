@@ -94,11 +94,11 @@
   </style>
 </head>
 <body>
-  <h1>🔒 Pannello </h1>
+  <h1>🔒 Pannello Admin</h1>
 
   <div id="status" class="status">Verifica autorizzazione in corso...</div>
 
-  <div id="-content" style="display:none;">
+  <div id="admin-content" style="display:none;">
     <div class="tabs">
       <button class="tab-btn active" onclick="mostraSezione('classifiche', this)">📊 Classifiche</button>
       <button class="tab-btn" onclick="mostraSezione('film', this)">🎬 Profili Film</button>
@@ -111,7 +111,6 @@
   </div>
 
   <script>
-    // Incolla qui l'URL /exec del tuo NUOVO script Admin
     const ADMIN_API_URL = "https://script.google.com/macros/s/AKfycbyrevkyPUN6ZpBPHVelw90ul9G8xd_pKYEnlvUZDmTvuidOQsO2FITJM_xu20IrJ303/exec";
 
     const tg = window.Telegram ? window.Telegram.WebApp : null;
