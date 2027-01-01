@@ -105,7 +105,7 @@
       btn.classList.add("active");
     }
 
-   function caricaAdmin() {
+    function caricaAdmin() {
       const statusEl = document.getElementById("status");
       const userId = getUserId();
 
@@ -133,33 +133,6 @@
         statusEl.innerHTML = '<span class="denied">❌ Errore di caricamento dello script Admin.</span>';
       };
       document.body.appendChild(script);
-    }
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
-
-      try {
-        const url = `${ADMIN_API_URL}?userId=${encodeURIComponent(userId)}&_t=${Date.now()}`;
-        const res = await fetch(url, { redirect: "follow", signal: controller.signal });
-        clearTimeout(timeoutId);
-
-        const text = await res.text();
-        const data = JSON.parse(text);
-
-        if (!data.authorized) {
-          statusEl.innerHTML = `<span class="denied">🔒 ${data.error || "Accesso negato."}</span>`;
-          return;
-        }
-
-        statusEl.style.display = "none";
-        document.getElementById("admin-content").style.display = "block";
-
-        renderFilm(data.film || []);
-        renderClassifiche(data.classifiche || {}, data.classificaGenerale || []);
-      } catch (err) {
-        clearTimeout(timeoutId);
-        const msg = err.name === "AbortError" ? "Tempo scaduto nella risposta dello script Admin." : err.message;
-        statusEl.innerHTML = `<span class="denied">❌ Errore: ${msg}</span>`;
-      }
     }
 
     function renderFilm(filmList) {
